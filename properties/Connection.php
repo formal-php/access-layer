@@ -74,6 +74,7 @@ final class Connection
             Connection\SelectLimit::class,
             Connection\SelectOrder::class,
             Connection\SelectMultiOrder::class,
+            Connection\SelectCursor::class,
             Connection\SelectValues::class,
             Connection\Update::class,
             Connection\UpdateSpecificRow::class,

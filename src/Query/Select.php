@@ -169,6 +169,21 @@ final class Select implements Builder
         );
     }
 
+    public function andWhere(Specification $specification): self
+    {
+        return new self(
+            $this->table,
+            $this->lazy,
+            $this->joins,
+            $this->columns,
+            $this->count,
+            $this->where->and($specification),
+            $this->orderBy,
+            $this->limit,
+            $this->offset,
+        );
+    }
+
     public function orderBy(
         Column\Name|Column\Name\Namespaced|Column\Name\Aliased $column,
         Direction $direction,
@@ -223,6 +238,15 @@ final class Select implements Builder
             $limit,
             $offset,
         );
+    }
+
+    /**
+     * @param callable(self): self $map
+     */
+    public function via(callable $map): self
+    {
+        /** @psalm-suppress ImpureFunctionCall */
+        return $map($this);
     }
 
     #[\Override]

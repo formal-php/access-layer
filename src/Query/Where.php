@@ -52,6 +52,14 @@ final class Where
         return new self(null);
     }
 
+    public function and(Specification $specification): self
+    {
+        return new self(match ($this->specification) {
+            null => $specification,
+            default => $this->specification->and($specification),
+        });
+    }
+
     /**
      * @return array{string, Sequence<Parameter>}
      */
