@@ -225,6 +225,15 @@ final class Select implements Builder
         );
     }
 
+    /**
+     * @param callable(self): self $map
+     */
+    public function via(callable $map): self
+    {
+        /** @psalm-suppress ImpureFunctionCall */
+        return $map($this);
+    }
+
     #[\Override]
     public function normalize(Driver $driver): Query
     {
