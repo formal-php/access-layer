@@ -6,6 +6,7 @@
 
 - `Formal\AccessLayer\Query\Select::andOrderBy()`
 - `Formal\AccessLayer\Query\Select::via()`
+- `Formal\AccessLayer\Query\Select::andWhere()`
 
 ## 5.3.0 - 2026-09-24
 
