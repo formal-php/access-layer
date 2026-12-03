@@ -30,7 +30,7 @@ final class Select implements Builder
      * @param Sequence<Join> $joins
      * @param Sequence<Column\Name|Column\Name\Namespaced|Column\Name\Aliased|Row\Value> $columns
      * @param Maybe<non-empty-string> $count
-     * @param ?array{Column\Name|Column\Name\Namespaced|Column\Name\Aliased, Direction} $orderBy
+     * @param list<array{Column\Name|Column\Name\Namespaced|Column\Name\Aliased, Direction}> $orderBy
      * @param ?positive-int $limit
      * @param ?positive-int $offset
      */
@@ -41,7 +41,7 @@ final class Select implements Builder
         private Sequence $columns,
         private Maybe $count,
         private Where $where,
-        private ?array $orderBy,
+        private array $orderBy,
         private ?int $limit,
         private ?int $offset,
     ) {
@@ -62,7 +62,7 @@ final class Select implements Builder
             Sequence::of(),
             $count,
             Where::everything(),
-            null,
+            [],
             null,
             null,
         );
@@ -92,7 +92,7 @@ final class Select implements Builder
             Sequence::of(),
             $count,
             Where::everything(),
-            null,
+            [],
             null,
             null,
         );
@@ -180,7 +180,27 @@ final class Select implements Builder
             $this->columns,
             $this->count,
             $this->where,
-            [$column, $direction],
+            [[$column, $direction]],
+            $this->limit,
+            $this->offset,
+        );
+    }
+
+    public function andOrderBy(
+        Column\Name|Column\Name\Namespaced|Column\Name\Aliased $column,
+        Direction $direction,
+    ): self {
+        $orderBy = $this->orderBy;
+        $orderBy[] = [$column, $direction];
+
+        return new self(
+            $this->table,
+            $this->lazy,
+            $this->joins,
+            $this->columns,
+            $this->count,
+            $this->where,
+            $orderBy,
             $this->limit,
             $this->offset,
         );
@@ -228,11 +248,20 @@ final class Select implements Builder
                 ->toString(),
             $where,
             match ($this->orderBy) {
-                null => '',
+                [] => '',
                 default => \sprintf(
-                    ' ORDER BY %s %s',
-                    $this->orderBy[0]->sql($driver),
-                    $this->orderBy[1]->sql(),
+                    ' ORDER BY %s',
+                    \implode(
+                        ', ',
+                        \array_map(
+                            static fn($pair) => \sprintf(
+                                '%s %s',
+                                $pair[0]->sql($driver),
+                                $pair[1]->sql(),
+                            ),
+                            $this->orderBy,
+                        ),
+                    ),
                 ),
             },
             match ($this->limit) {

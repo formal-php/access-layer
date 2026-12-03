@@ -1,8 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `Formal\AccessLayer\Query\Select::andOrderBy()`
+
 ## 5.3.0 - 2026-09-24
 
-## Added
+### Added
 
 - It is now possible to use an empty array when using `Sign::in` in a specification
 

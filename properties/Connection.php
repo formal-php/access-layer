@@ -73,6 +73,7 @@ final class Connection
             Connection\SelectOffset::class,
             Connection\SelectLimit::class,
             Connection\SelectOrder::class,
+            Connection\SelectMultiOrder::class,
             Connection\SelectValues::class,
             Connection\Update::class,
             Connection\UpdateSpecificRow::class,
