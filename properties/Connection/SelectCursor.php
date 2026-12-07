@@ -13,6 +13,7 @@ use Formal\AccessLayer\{
     Row,
     Connection,
 };
+use Fixtures\Formal\AccessLayer\Table;
 use Innmind\Specification\{
     Comparator,
     Sign,
@@ -29,6 +30,7 @@ use Innmind\BlackBox\{
  */
 final class SelectCursor implements Property
 {
+    private Name|Name\Aliased $table;
     private string $uuid1;
     private string $uuid2;
     private string $uuid3;
@@ -37,6 +39,7 @@ final class SelectCursor implements Property
     private int $number;
 
     public function __construct(
+        Name|Name\Aliased $table,
         string $uuid1,
         string $uuid2,
         string $uuid3,
@@ -44,6 +47,7 @@ final class SelectCursor implements Property
         string $username,
         int $number,
     ) {
+        $this->table = $table;
         $this->uuid1 = $uuid1;
         $this->uuid2 = $uuid2;
         $this->uuid3 = $uuid3;
@@ -56,6 +60,12 @@ final class SelectCursor implements Property
     {
         return Set::compose(
             static fn(...$args) => new self(...$args),
+            Set::either(
+                Set::of(Name::of('test')),
+                Table\Name::any()->map(static fn($alias) => Name::of('test')->as(
+                    $alias->toString(),
+                )),
+            ),
             Set::uuid(),
             Set::uuid(),
             Set::uuid(),
@@ -103,7 +113,7 @@ final class SelectCursor implements Property
             ]),
         )));
 
-        $table = Name::of('test');
+        $table = $this->table;
         $select = Select::from($table)
             ->where(Comparator\Property::of(
                 'id',

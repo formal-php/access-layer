@@ -129,7 +129,7 @@ final class Cursor
         $table = $column->table();
         $tableProperty = match (true) {
             $table instanceof Table\Name => $table->toString(),
-            $table instanceof Table\Name\Aliased => $table->name()->toString(),
+            $table instanceof Table\Name\Aliased => $table->alias(),
         };
 
         return [
