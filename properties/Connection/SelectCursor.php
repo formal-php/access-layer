@@ -243,6 +243,36 @@ final class SelectCursor implements Property
                 ->toList(),
         );
 
+        $pages = Sequence::lazy(static function() use ($connection, $table, $select) {
+            $cursor = Cursor::of(
+                Column\Name::of('username'),
+                Direction::desc,
+            )->and(
+                Column\Name::of('registerNumber'),
+                Direction::desc,
+            );
+            $select = $select->via($cursor);
+            $page = $connection($select);
+
+            while (!$page->empty()) {
+                yield $page;
+
+                $page = $page
+                    ->last()
+                    ->map($cursor->following(...))
+                    ->map($select->via(...))
+                    ->toSequence()
+                    ->flatMap($connection);
+            }
+        });
+        $assert->same(
+            [$this->uuid4, $this->uuid3, $this->uuid2, $this->uuid1],
+            $pages
+                ->flatMap(static fn($page) => $page)
+                ->flatMap(static fn($row) => $row->column('id')->toSequence())
+                ->toList(),
+        );
+
         return $connection;
     }
 }
