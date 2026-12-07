@@ -98,3 +98,52 @@ You could use this query to populate a new table `users_score`.
     PostgreSQL is more strict than MySQL when specifying inline strings. It will fail when it deems strings to not be valid utf8 strings.
 
     Initially this feature was tested against any [unicode string](https://innmind.org/BlackBox/sets/#__tabbed_2_3) but PostgreSQL would regularly fail on some of them. It may only be some character blocks that cause problems. But for the time being it's now only tested on alphanumerical characters.
+
+## Pagination
+
+=== "By offset"
+    ```php
+    use Formal\AccessLayer\{
+        Query\Select,
+        Table\Name,
+    };
+
+    $select = Select::from(Name::of('users'))
+        ->limit(1_000, 2_000);
+    ```
+
+    This translates to `#!sql SELECT * FROM users LIMIT 1000 OFFSET 2000`.
+
+=== "By cursor"
+    ```php
+    use Formal\AccessLayer\{
+        Query\Select,
+        Query\Select\Cursor,
+        Query\Select\Direction,
+        Table\Name,
+        Table\Column,
+    };
+
+    $cursor = Cursor::of(Column\Name::of('name'), Direction::asc)
+        ->and(Column\Name::of('username'), Direction::desc);
+    $select = Select::from(Name::of('users))
+        ->limit(1_000)
+        ->via($cursor);
+    $page1 = $connection($select);
+    $page2 = $page1
+        ->last()
+        ->map($cursor->following(...))
+        ->map($select->via(...))
+        ->toSequence()
+        ->flatMap($connection);
+    ```
+
+    This translates to:
+
+    - page 1: `#!sql SELECT * FROM users ORDER BY name ASC, username DESC LIMIT 1000`
+    - page 2: `#!sql SELECT * FROM users WHERE name > ? OR (name = ? AND username < ?) ORDER BY name ASC, username DESC LIMIT 1000`.
+
+    ??? warning
+        Make sure the columns used for the cursor act like a unique composite key, otherwise you might skip some rows between the pages.
+
+        A good strategy is to include the primary key as the last column of the cursor.
