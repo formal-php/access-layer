@@ -126,7 +126,7 @@ You could use this query to populate a new table `users_score`.
 
     $cursor = Cursor::of(Column\Name::of('name'), Direction::asc)
         ->and(Column\Name::of('username'), Direction::desc);
-    $select = Select::from(Name::of('users))
+    $select = Select::from(Name::of('users'))
         ->limit(1_000)
         ->via($cursor);
     $page1 = $connection($select);
