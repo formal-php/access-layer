@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Requires `innmind/static-analysis:~2.1`
+- Non-lazy queries are now returned as snapped sequences (instead of deferred ones as it's deprecated)
+
 ## 5.3.0 - 2026-12-07
 
 ### Added

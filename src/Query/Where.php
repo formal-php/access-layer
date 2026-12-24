@@ -337,6 +337,7 @@ final class Where
 
             /**
              * @var mixed $in
+             * @psalm-suppress ImpureMethodCall
              */
             foreach ($value as $in) {
                 $parameters = ($parameters)(Parameter::of($in, $type));
