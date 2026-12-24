@@ -16,6 +16,7 @@
     },
     "require": {
         "php": "~8.5",
+        "ext-pdo": "*",
         "innmind/immutable": "~6.0",
         "innmind/url": "~5.0",
         "innmind/specification": "~4.1",
@@ -34,7 +35,7 @@
         }
     },
     "require-dev": {
-        "innmind/static-analysis": "~1.3",
+        "innmind/static-analysis": "~2.1",
         "innmind/black-box": "~7.0",
         "innmind/coding-standard": "~2.0"
     },

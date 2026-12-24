@@ -55,7 +55,10 @@ final class PDO implements Implementation
             \parse_str($dsn->query()->toString(), $query);
 
             if (\array_key_exists('charset', $query)) {
-                /** @psalm-suppress MixedOperand */
+                /**
+                 * @psalm-suppress PossiblyInvalidCast
+                 * @psalm-suppress PossiblyInvalidOperand
+                 */
                 $charset = match ($this->driver) {
                     Driver::postgres => ";options='--client_encoding={$query['charset']}'",
                     default => ';charset='.$query['charset'],
@@ -176,8 +179,8 @@ final class PDO implements Implementation
         $statement = $this->prepare($query, $normalized);
 
         /** @var Sequence<Row> */
-        return Sequence::defer(
-            (static function(\PDOStatement $statement): \Generator {
+        return Sequence::lazy(
+            static function() use ($statement): \Generator {
                 /** @psalm-suppress MixedAssignment */
                 while ($row = $statement->fetch(\PDO::FETCH_ASSOC)) {
                     /** @psalm-suppress MixedArgument */
@@ -185,12 +188,14 @@ final class PDO implements Implementation
                 }
 
                 unset($statement);
-            })($statement),
-        );
+            },
+        )->snap();
     }
 
     /**
      * @throws QueryFailed
+     *
+     * @return \PDOStatement<*>
      */
     private function prepare(
         Query|Query\Builder $query,
@@ -233,9 +238,11 @@ final class PDO implements Implementation
     }
 
     /**
-     * @param callable(): (\PDOStatement|false) $try
+     * @param callable(): (\PDOStatement<*>|false) $try
      *
      * @throws QueryFailed
+     *
+     * @return \PDOStatement<*>
      */
     private function guard(
         Query|Query\Builder $query,
